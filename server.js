@@ -227,6 +227,15 @@ function minutesToTime(minutes) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
+function validateBookingDate(date, bookingWindowDays) {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime())) return false;
+  const today = new Date();
+  const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const latest = todayUTC + Number(bookingWindowDays || 21) * 86400000;
+  return parsed.getTime() >= todayUTC && parsed.getTime() <= latest;
+}
+
 function money(cents, currency) {
   return new Intl.NumberFormat("en-CA", {
     style: "currency",
@@ -332,6 +341,9 @@ const server = http.createServer(async (req, res) => {
         const slotMinutes = Number(settings.slot_minutes || 60);
         const durationMinutes = Number(body.durationMinutes || resource.duration_minutes);
         const closingMinute = Number(settings.closing_minute || 1380);
+        if (!validateBookingDate(date, settings.booking_window_days)) {
+          return json(res, 400, { error: "Date is outside the booking window" });
+        }
         if (!Number.isInteger(durationMinutes) || durationMinutes < slotMinutes ||
           durationMinutes % slotMinutes !== 0 || minute + durationMinutes > closingMinute) {
           return json(res, 400, { error: "Invalid booking duration" });

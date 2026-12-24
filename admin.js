@@ -47,7 +47,10 @@ async function loadDashboard() {
     <tr><td>${escapeHtml(row.customer)}<br><small>${escapeHtml(row.email)}</small></td>
       <td>${escapeHtml(row.sport)}</td><td>${escapeHtml(row.resource)}</td>
       <td>${formatDate(row.booking_date)}</td><td>${formatMinute(row.start_minute)}–${formatMinute(row.end_minute)}</td>
-      <td><span class="status">${escapeHtml(row.status)}</span></td></tr>`).join("");
+      <td><select class="status-select" data-reservation="${row.id}">
+        ${["confirmed", "completed", "cancelled"].map(status =>
+          `<option value="${status}" ${status === row.status ? "selected" : ""}>${status}</option>`
+        ).join("")}</select></td></tr>`).join("");
 }
 
 async function loadReservations() {
@@ -192,6 +195,15 @@ document.querySelector("#logout").addEventListener("click", () => {
   location.reload();
 });
 document.querySelector("#reservation-search").addEventListener("input", renderReservations);
+document.querySelector("#reservations-table").addEventListener("change", async event => {
+  const select = event.target.closest("[data-reservation]");
+  if (!select) return;
+  await api(`/api/admin/${slug}/reservations/${select.dataset.reservation}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: select.value })
+  });
+  await loadReservations();
+});
 document.querySelector("#customer-search").addEventListener("input", renderCustomers);
 
 document.querySelector("#add-sport").addEventListener("click", () => document.querySelector("#sport-modal").hidden = false);
