@@ -20,7 +20,12 @@
     },
     "extra": {
       "apiUrl": "http://localhost:3000",
-      "facilitySlug": "demo-gym"
-    }
+      "facilitySlug": "demo-gym",
+      "supabaseKey": "",
+      "eas": {
+        "projectId": "dfe13050-b628-483f-9f87-fae29448d88b"
+      }
+    },
+    "owner": "kashefi.m"
   }
 }

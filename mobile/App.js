@@ -16,6 +16,7 @@ import Constants from "expo-constants";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || "http://localhost:3000";
 const FACILITY_SLUG = process.env.EXPO_PUBLIC_FACILITY_SLUG || Constants.expoConfig?.extra?.facilitySlug || "demo-gym";
+const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || Constants.expoConfig?.extra?.supabaseKey || "";
 
 function formatTime(minute) {
   const hour = Math.floor(minute / 60);
@@ -44,6 +45,99 @@ export default function App() {
   const date = useMemo(() => localISO(), []);
 
   async function request(path, options = {}) {
+    if (API_URL.includes("supabase.co")) {
+      const headers = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json"
+      };
+      const facilityResponse = await fetch(
+        `${API_URL}/rest/v1/facilities?select=id,name,address,timezone,currency,primary_color,accent_color&slug=eq.${FACILITY_SLUG}`,
+        { headers }
+      );
+      const facilityRows = await facilityResponse.json();
+      if (!facilityResponse.ok) throw new Error(facilityRows.message || "Unable to load facility");
+      const facility = facilityRows[0];
+      if (!facility) throw new Error("Facility not found");
+
+      if (path.endsWith("/profile")) {
+        return facility;
+      }
+
+      if (path.endsWith("/sports")) {
+        const response = await fetch(
+          `${API_URL}/rest/v1/sports?select=id,name,icon&facility_id=eq.${facility.id}&active=eq.true&order=name`,
+          { headers }
+        );
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load sports");
+        return data;
+      }
+
+      if (path.includes("/availability")) {
+        const query = new URL(path, "https://sportora.local");
+        const sportId = query.searchParams.get("sportId");
+        const date = query.searchParams.get("date");
+        const [resourceResponse, reservationResponse] = await Promise.all([
+          fetch(
+            `${API_URL}/rest/v1/resources?select=id,name,surface,capacity,price_cents,duration_minutes&facility_id=eq.${facility.id}&sport_id=eq.${sportId}&active=eq.true&order=name`,
+            { headers }
+          ),
+          fetch(
+            `${API_URL}/rest/v1/demo_reservations?select=resource_name,start_minute,duration_minutes&booking_date=eq.${date}`,
+            { headers }
+          )
+        ]);
+        const resources = await resourceResponse.json();
+        const reservations = await reservationResponse.json();
+        if (!resourceResponse.ok) throw new Error(resources.message || "Unable to load resources");
+        if (!reservationResponse.ok) throw new Error(reservations.message || "Unable to load reservations");
+        const slots = [];
+        for (let minute = 540; minute + 60 <= 1380; minute += 60) {
+          slots.push({
+            minute,
+            resources: resources.map(resource => ({
+              ...resource,
+              price: `$${(resource.price_cents / 100).toFixed(2)}`,
+              available: !reservations.some(row =>
+                row.resource_name === resource.name &&
+                row.start_minute < minute + 60 &&
+                row.start_minute + row.duration_minutes > minute
+              )
+            }))
+          });
+        }
+        return { date, slotMinutes: 60, slots };
+      }
+
+      if (path.endsWith("/reservations") && options.method === "POST") {
+        const body = JSON.parse(options.body);
+        const resourceResponse = await fetch(
+          `${API_URL}/rest/v1/resources?select=name&id=eq.${body.resourceId}`,
+          { headers }
+        );
+        const resourceRows = await resourceResponse.json();
+        if (!resourceResponse.ok) throw new Error(resourceRows.message || "Unable to load resource");
+        const response = await fetch(`${API_URL}/rest/v1/demo_reservations`, {
+          method: "POST",
+          headers: { ...headers, Prefer: "return=minimal" },
+          body: JSON.stringify({
+            resource_name: resourceRows[0]?.name,
+            booking_date: body.date,
+            start_minute: body.minute,
+            duration_minutes: body.durationMinutes,
+            customer_name: body.name,
+            customer_email: body.email
+          })
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || "Unable to save reservation");
+        }
+        return { message: "Reservation confirmed" };
+      }
+    }
+
     const response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: { "Content-Type": "application/json", ...options.headers }
