@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facility Booking — Sportora</title>
+  <link rel="stylesheet" href="/facility.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" id="brand-link"><span class="brand-mark" id="brand-mark">S</span><span id="brand-name">Sportora Facility</span></a>
+    <nav><a href="#booking">Book a space</a><a href="#details">Facility details</a></nav>
+    <a class="admin-link" id="admin-link">Facility admin</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="eyebrow" id="facility-location">Your local sport facility</span><h1 id="facility-title">Find your<br><em>next game.</em></h1><p id="facility-description">Choose a sport, pick a time and reserve in a few taps.</p></div>
+      <div class="hero-art"><span></span><i></i></div>
+    </section>
+    <section class="booking" id="booking">
+      <div class="section-heading"><div><span class="eyebrow">Live availability</span><h2>Reserve a space</h2></div><p>All times are local to the facility</p></div>
+      <div class="booking-shell">
+        <div class="toolbar">
+          <label>Sport<select id="sport-select"></select></label>
+          <label>Date<input id="date-input" type="date"></label>
+          <label>Duration<select id="duration-select"></select></label>
+          <button id="today">Today</button>
+        </div>
+        <div class="availability" id="availability"><div class="loading">Loading availability…</div></div>
+        <div class="booking-footer"><div class="legend"><span><i class="available"></i>Available</span><span><i class="selected"></i>Selected</span></div><button id="continue" disabled>Continue booking</button></div>
+      </div>
+    </section>
+    <section class="details" id="details"><article><b>01</b><h3>Flexible booking</h3><p>Live availability and clear prices before you confirm.</p></article><article><b>02</b><h3>Multiple sports</h3><p>One account for every court, field and activity at the facility.</p></article><article><b>03</b><h3>Easy management</h3><p>Facility teams can manage resources, prices and reservations from the admin console.</p></article></section>
+  </main>
+  <footer><span id="footer-name">Sportora Facility</span><small id="footer-address"></small></footer>
+  <div class="modal-backdrop" id="modal" hidden>
+    <form class="modal" id="booking-form">
+      <button type="button" class="close" id="modal-close">×</button>
+      <span class="eyebrow">Confirm reservation</span><h2>Almost on court</h2>
+      <div class="summary"><span id="summary-sport"></span><strong id="summary-resource"></strong><small id="summary-time"></small><b id="summary-price"></b></div>
+      <label>Full name<input id="name-input" required></label>
+      <label>Email address<input id="email-input" type="email" required></label>
+      <label>Phone (optional)<input id="phone-input" type="tel"></label>
+      <button type="submit">Confirm reservation</button>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/facility.js"></script>
+</body>
+</html>

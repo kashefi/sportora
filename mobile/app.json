@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Sportora",
+    "slug": "sportora",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#173f35"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sportora.app"
+    },
+    "android": {
+      "package": "com.sportora.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#173f35"
+      }
+    },
+    "extra": {
+      "apiUrl": "http://localhost:3000",
+      "facilitySlug": "demo-gym"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sportora Platform Console</title>
+  <link rel="stylesheet" href="/platform-admin.css">
+</head>
+<body>
+  <div class="login-screen" id="login-screen">
+    <form class="login-card" id="platform-login">
+      <span class="brand-mark">S</span><h1>Sportora platform</h1><p>Manage every facility on the platform.</p>
+      <label>Platform password<input id="platform-password" type="password" required></label>
+      <button type="submit">Enter console</button><small id="login-error"></small>
+    </form>
+  </div>
+  <div class="platform-app" id="platform-app" hidden>
+    <aside><a class="brand" href="/"><span class="brand-mark">S</span><div><strong>Sportora</strong><small>Platform console</small></div></a><nav><button class="active">Facilities</button><button>Billing</button><button>System health</button></nav><button id="logout">Log out</button></aside>
+    <main>
+      <header><div><p>Platform administration</p><h1>Facilities</h1></div><button id="add-facility">Create facility</button></header>
+      <section class="metrics"><article><span>Facilities</span><strong id="facility-count">0</strong></article><article><span>Active facilities</span><strong id="active-count">0</strong></article><article><span>Platform status</span><strong class="healthy">Healthy</strong></article></section>
+      <div class="card"><div class="card-heading"><div><h2>Client spaces</h2><p>Every facility has an isolated database workspace</p></div><input id="facility-search" placeholder="Search facilities"></div><div class="table-wrap"><table><thead><tr><th>Facility</th><th>Slug</th><th>Currency</th><th>Timezone</th><th>Status</th><th>Actions</th></tr></thead><tbody id="facility-table"></tbody></table></div></div>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="facility-modal" hidden><form class="modal" id="facility-form"><button type="button" class="close" id="facility-close">×</button><h2>Create facility</h2><p>Creates a new isolated client space and administrator.</p><label>Facility name<input name="name" required></label><label>Public slug<input name="slug" required pattern="[a-z0-9-]+"></label><label>Address<input name="address"></label><label>Timezone<input name="timezone" value="America/Toronto"></label><label>Currency<input name="currency" value="CAD"></label><label>Admin name<input name="adminName" required></label><label>Admin email<input name="adminEmail" type="email" required></label><label>Admin password<input name="adminPassword" type="password" minlength="8" required></label><button type="submit">Create client space</button></form></div>
+  <script src="/platform.js"></script>
+</body>
+</html>

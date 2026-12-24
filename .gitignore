@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.expo/
+.DS_Store
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facility Admin — Sportora</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <span class="brand-mark">S</span><h1>Facility workspace</h1><p>Sign in to manage your facility.</p>
+      <label>Email<input id="email" type="email" required></label>
+      <label>Password<input id="password" type="password" required></label>
+      <button type="submit">Open workspace</button><small id="login-error"></small>
+    </form>
+  </div>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside>
+      <a class="admin-brand" href="/"><span class="brand-mark">S</span><div><strong>Sportora</strong><small id="facility-label">Facility</small></div></a>
+      <nav>
+        <button class="active" data-panel="overview">Overview</button>
+        <button data-panel="reservations">Reservations</button>
+        <button data-panel="resources">Spaces & prices</button>
+        <button data-panel="sports">Sports</button>
+        <button data-panel="customers">Customers</button>
+        <button data-panel="availability">Availability</button>
+        <button data-panel="branding">Branding</button>
+        <button data-panel="settings">Settings</button>
+      </nav>
+      <button class="logout" id="logout">Log out</button>
+    </aside>
+    <main>
+      <header><div><p>Facility administration</p><h1 id="panel-title">Overview</h1></div><a id="public-link" target="_blank">Open public booking ↗</a></header>
+      <section class="panel active" id="overview">
+        <div class="metrics">
+          <article><span>Today's bookings</span><strong id="metric-today">0</strong></article>
+          <article><span>Upcoming bookings</span><strong id="metric-upcoming">0</strong></article>
+          <article><span>Active spaces</span><strong id="metric-resources">0</strong></article>
+          <article><span>Customers</span><strong id="metric-customers">0</strong></article>
+        </div>
+        <div class="card"><div class="card-heading"><div><h2>Recent reservations</h2><p>Latest activity across your facility</p></div></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Sport</th><th>Space</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="recent-table"></tbody></table></div></div>
+      </section>
+      <section class="panel" id="reservations">
+        <div class="card"><div class="card-heading"><div><h2>All reservations</h2><p>Search and review bookings</p></div><input id="reservation-search" placeholder="Search customer or space"></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Sport</th><th>Space</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="reservations-table"></tbody></table></div></div>
+      </section>
+      <section class="panel" id="resources">
+        <div class="page-heading"><div><h2>Spaces and prices</h2><p>Configure courts, fields, rooms and pricing</p></div><button id="add-resource">Add space</button></div>
+        <div class="resource-grid" id="resources-grid"></div>
+      </section>
+      <section class="panel" id="sports">
+        <div class="page-heading"><div><h2>Sports</h2><p>Define every activity your facility offers</p></div><button id="add-sport">Add sport</button></div>
+        <div class="sport-grid" id="sports-grid"></div>
+      </section>
+      <section class="panel" id="customers">
+        <div class="card"><div class="card-heading"><div><h2>Customers</h2><p>Customer details and booking history</p></div><input id="customer-search" placeholder="Search customers"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th><th>Joined</th></tr></thead><tbody id="customers-table"></tbody></table></div></div>
+      </section>
+      <section class="panel" id="availability">
+        <div class="card"><div class="card-heading"><div><h2>Availability overrides</h2><p>Block or reopen individual time slots</p></div></div><div class="controls"><label>Space<select id="availability-resource"></select></label><label>Date<input id="availability-date" type="date"></label></div><div class="availability-grid" id="availability-grid"></div></div>
+      </section>
+      <section class="panel" id="branding">
+        <form class="form-card" id="branding-form"><h2>Facility identity</h2><p>Every client has their own branded booking experience.</p><div class="form-grid"><label>Facility name<input name="name" required></label><label>Address<input name="address"></label><label>Logo URL<input name="logo_url" type="url"></label><label>Timezone<input name="timezone"></label><label>Currency<input name="currency"></label><label>Primary colour<input name="primary_color" type="color"></label><label>Accent colour<input name="accent_color" type="color"></label></div><button type="submit">Save branding</button><small id="branding-status"></small></form>
+      </section>
+      <section class="panel" id="settings">
+        <form class="form-card" id="settings-form"><h2>Booking rules</h2><p>Configure the operating hours and reservation policy.</p><div class="form-grid"><label>Opening minute<input name="opening_minute" type="number" min="0" max="1439"></label><label>Closing minute<input name="closing_minute" type="number" min="1" max="1440"></label><label>Slot minutes<input name="slot_minutes" type="number" min="15"></label><label>Booking window (days)<input name="booking_window_days" type="number" min="1"></label><label>Cancellation (hours)<input name="cancellation_hours" type="number" min="0"></label><label>Tax percent<input name="tax_percent" type="number" min="0"></label></div><button type="submit">Save settings</button><small id="settings-status"></small></form>
+      </section>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="resource-modal" hidden><form class="modal" id="resource-form"><button type="button" class="close" id="resource-close">×</button><h2>Add space</h2><input type="hidden" name="id"><label>Name<input name="name" required></label><label>Sport<select name="sportId" id="resource-sport"></select></label><label>Surface<input name="surface"></label><label>Capacity<input name="capacity" type="number" min="1" value="12"></label><label>Price (cents)<input name="priceCents" type="number" min="0" value="4000"></label><label>Duration (minutes)<input name="durationMinutes" type="number" min="15" value="60"></label><button type="submit">Save space</button></form></div>
+  <div class="modal-backdrop" id="sport-modal" hidden><form class="modal" id="sport-form"><button type="button" class="close" id="sport-close">×</button><h2>Add sport</h2><label>Sport name<input name="name" required></label><label>Icon key<input name="icon" value="sport"></label><button type="submit">Save sport</button></form></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
